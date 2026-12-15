@@ -34,7 +34,17 @@ interface WorkOrdersGridProps {
   onClearTargetEditOrder?: () => void;
 }
 
-const ACTIVE_STAFFING_TYPES = ['Spot72P', 'Base', 'AAP'] as const satisfies readonly StaffingType[];
+const ACTIVE_STAFFING_TYPES: readonly StaffingType[] = ['Base'];
+
+const StaffingTypeOptions = ({ current }: { current?: StaffingType }) => (
+  <>
+    <option value="" disabled>Sin clasificar</option>
+    {current && !ACTIVE_STAFFING_TYPES.includes(current) && (
+      <option value={current} disabled>{current} (histórico)</option>
+    )}
+    {ACTIVE_STAFFING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+  </>
+);
 
 const getOrderDateMetadata = (localDate: string) => {
   if (!localDate) return { executionDate: '', semana: 0, dia: '' };
@@ -1142,15 +1152,12 @@ export const WorkOrdersGrid: React.FC<WorkOrdersGridProps> = ({
 
             <label style={{ display: 'grid', gap: '6px', marginBottom: '16px' }}>Tipo de dotación
               <select value={editingOrder.staffingType || ''} onChange={e => setEditingOrder({ ...editingOrder, staffingType: e.target.value as StaffingType })}>
-                <option value="" disabled>Sin clasificar</option>
-                {editingOrder.staffingType === 'Spot13P' && <option value="Spot13P" disabled>Spot13P (histórico)</option>}
-                {ACTIVE_STAFFING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+                <StaffingTypeOptions current={editingOrder.staffingType} />
               </select>
             </label>
             {Number(editingOrder.machineHours) > 0 && <label style={{ display: 'grid', gap: '6px', marginBottom: '16px' }}>Servicio de maquinaria
               <select value={machineServiceOf(editingOrder) || ''} onChange={e => setEditingOrder({ ...editingOrder, machineStaffingType: e.target.value as StaffingType })}>
-                <option value="" disabled>Sin clasificar</option>
-                {['Base', 'AAP', 'Spot72P'].map(type => <option key={type} value={type}>{type}</option>)}
+                <StaffingTypeOptions current={machineServiceOf(editingOrder)} />
               </select>
             </label>}
             {renderStepper(currentEditStep, 9)}
