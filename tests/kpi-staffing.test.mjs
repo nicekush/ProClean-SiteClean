@@ -27,6 +27,21 @@ test('filtered or empty reports preserve named segments without importing exclud
   assert.equal(staffingBreakdown([]).length, 3);
 });
 
+test('SPOT has its own staffing and machinery totals alongside historical services', () => {
+  const spot = { staffingType: 'SPOT', headcount: 3, realHours: 4, machineHours: 2, cubicMetersRemoved: 6 };
+  const mixed = { staffingType: 'Base', machineStaffingType: 'SPOT', headcount: 2, realHours: 3, machineHours: 5, waterVolumeM3: 7 };
+  const historical = { staffingType: 'Spot72P', machineHours: 3 };
+  const rows = staffingBreakdown([spot, mixed, historical]);
+
+  assert.deepEqual(rows.find(row => row.name === 'SPOT'), { name: 'SPOT', ots: 1, volume: 6, hh: 12, hm: 7, water: 7 });
+  assert.equal(rows.find(row => row.name === 'Base').hh, 6);
+  assert.equal(rows.find(row => row.name === 'Spot72P').hm, 3);
+  assert.equal(rows.some(row => row.name === 'Sin clasificar'), false);
+  assert.ok(matchesStaffingService(spot, 'SPOT'));
+  assert.ok(matchesStaffingService(mixed, 'SPOT'));
+  assert.equal(matchesStaffingService(historical, 'SPOT'), false);
+});
+
 test('mixed OT keeps manual HH and assigns machinery to AAP without duplicating global resources', () => {
   const mixed = { id: 'mixed', staffingType: 'Spot13P', machineStaffingType: 'AAP', headcount: 4, realHours: 9,
     machineHours: 5, cubicMetersRemoved: 28.8, waterVolumeM3: 7 };

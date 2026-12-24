@@ -1,5 +1,6 @@
 import { usePermissions } from '../security/PermissionContext';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { ACTIVE_STAFFING_TYPES, STAFFING_TYPES } from '../types';
 import type { WorkOrder, WorkOrderStatus, WhiteLabelConfig, ShiftType, UserRole, Machine, ContingencyReasonConfig, PlantArea, Sector, SubSector, TaskType, StaffingType, PlantEquipment, UserAccount } from '../types';
 import { Eye, Plus, Filter, Search, CheckCircle2, Clock, AlertTriangle, FileSpreadsheet, Edit, Trash2, X, Save, UserCheck, Eraser, PenTool, AlertOctagon, Camera, Upload, Layers, MapPin, Grid, Wrench, Users, Tag, Cpu, ChevronDown, ChevronUp, Calendar } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -34,12 +35,10 @@ interface WorkOrdersGridProps {
   onClearTargetEditOrder?: () => void;
 }
 
-const ACTIVE_STAFFING_TYPES: readonly StaffingType[] = ['Base'];
-
 const StaffingTypeOptions = ({ current }: { current?: StaffingType }) => (
   <>
     <option value="" disabled>Sin clasificar</option>
-    {current && !ACTIVE_STAFFING_TYPES.includes(current) && (
+    {current && !ACTIVE_STAFFING_TYPES.some(type => type === current) && (
       <option value={current} disabled>{current} (histórico)</option>
     )}
     {ACTIVE_STAFFING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
@@ -1999,7 +1998,7 @@ export const WorkOrdersGrid: React.FC<WorkOrdersGridProps> = ({
           </div>
 
           <span style={{ fontSize: '12px', color: 'var(--slate-600)' }}>
-            {filteredOrders.length} OT · {['Spot13P', 'Spot72P', 'Base', 'AAP'].map(type => `${type}: ${staffingCounts.get(type) || 0}`).join(' · ')} · Sin clasificar: {staffingCounts.get('UNCLASSIFIED') || 0}
+            {filteredOrders.length} OT · {STAFFING_TYPES.map(type => `${type}: ${staffingCounts.get(type) || 0}`).join(' · ')} · Sin clasificar: {staffingCounts.get('UNCLASSIFIED') || 0}
           </span>
           {/* Toggle Filter Menu Button */}
           <button
@@ -2090,7 +2089,7 @@ export const WorkOrdersGrid: React.FC<WorkOrdersGridProps> = ({
               <label htmlFor="staffing-filter">Tipo de dotación</label>
               <select id="staffing-filter" value={filterStaffingType} onChange={e => setFilterStaffingType(e.target.value)} style={{ width: '100%', padding: '8px' }}>
                 <option value="ALL">Todas las dotaciones</option>
-                {['Spot13P', 'Spot72P', 'Base', 'AAP'].map(type => <option key={type} value={type}>{type}</option>)}
+                {STAFFING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                 <option value="UNCLASSIFIED">Sin clasificar</option>
               </select>
             </div>

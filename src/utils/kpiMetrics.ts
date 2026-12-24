@@ -1,4 +1,4 @@
-import type { WorkOrder, ShiftType } from '../types';
+import { STAFFING_TYPES, type WorkOrder, type ShiftType } from '../types/index.ts';
 
 export const hhOf = (order: WorkOrder) => Math.max(0, Number(order.headcount) || 0) * Math.max(0, Number(order.realHours) || 0);
 export const hmOf = (order: WorkOrder) => Math.max(0, Number(order.machineHours) || 0);
@@ -51,17 +51,17 @@ export const waterOf = (order: WorkOrder) => {
 };
 
 export function staffingBreakdown(orders: WorkOrder[]) {
-  const rows = ['Base', 'Spot13P', 'Spot72P', 'AAP', 'Sin clasificar'].map(name => ({
-    name, ots: 0, volume: 0, hh: 0, hm: 0, water: 0,
-  }));
+  const unclassified = { name: 'Sin clasificar', ots: 0, volume: 0, hh: 0, hm: 0, water: 0 };
+  const rows = STAFFING_TYPES.map(name => ({ ...unclassified, name }));
   for (const order of orders) {
-    const row = rows.find(row => row.name === order.staffingType) || rows[4];
-    const machineRow = rows.find(row => row.name === machineServiceOf(order)) || rows[4];
+    const row = rows.find(row => row.name === order.staffingType) || unclassified;
+    const machineRow = rows.find(row => row.name === machineServiceOf(order)) || unclassified;
     row.ots += 1;
     row.volume += volumeOf(order);
     row.hh += hhOf(order);
     machineRow.hm += hmOf(order);
     machineRow.water += waterOf(order);
   }
-  return rows.filter(row => !['Sin clasificar', 'AAP'].includes(row.name) || row.ots > 0 || row.hh > 0 || row.hm > 0 || row.water > 0);
+  return [...rows, unclassified].filter(row =>
+    !['SPOT', 'AAP', 'Sin clasificar'].includes(row.name) || row.ots > 0 || row.hh > 0 || row.hm > 0 || row.water > 0);
 }

@@ -52,7 +52,9 @@ export interface CustomColumn {
 
 export type TaskType = 'PLANIFICADO' | 'MANTENIMIENTO_PROGRAMADO' | 'EMERGENTE';
 
-export type StaffingType = 'Spot13P' | 'Spot72P' | 'Base' | 'AAP';
+export const ACTIVE_STAFFING_TYPES = ['Base', 'SPOT'] as const;
+export const STAFFING_TYPES = [...ACTIVE_STAFFING_TYPES, 'Spot13P', 'Spot72P', 'AAP'] as const;
+export type StaffingType = (typeof STAFFING_TYPES)[number];
 
 export interface WorkOrder {
   revision?: string;

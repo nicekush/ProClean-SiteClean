@@ -1,6 +1,7 @@
 import { usePermissions } from '../security/PermissionContext';
 import { machineServiceOf } from '../utils/kpiMetrics';
 import React, { useState } from 'react';
+import { STAFFING_TYPES } from '../types';
 import type { WorkOrder, PlantArea, Sector, PlantEquipment, SubSector, WhiteLabelConfig, Machine, StaffingType } from '../types';
 import { Layers, Box, Clock, X, Filter, Activity, Cpu, Truck, HardHat, Edit, MapPin, ChevronDown, CalendarDays, RotateCcw, Droplets } from 'lucide-react';
 
@@ -761,10 +762,7 @@ export const OperationalMap: React.FC<OperationalMapProps> = ({
             style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--slate-200)', fontSize: '11px', fontWeight: 800 }}
           >
             <option value="ALL">Todos los servicios</option>
-            <option value="Base">Base</option>
-            <option value="Spot13P">Spot13P</option>
-            <option value="Spot72P">Spot72P</option>
-            <option value="AAP">AAP</option>
+            {STAFFING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
             <option value="UNCLASSIFIED">Sin clasificar</option>
           </select>
           <select
